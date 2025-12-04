@@ -13,15 +13,40 @@ class Note {
     DateTime? createdAt,
   }) : createdAt = createdAt ?? DateTime.now();
 
-  factory Note.fromMap(String id, Map<String, dynamic> data) => Note(
-        id: id,
-        title: data['title'] ?? '',
-        description: data['description'] ?? '',
-        category: data['category'] ?? 'Geral',
-        createdAt: data['createdAt'] != null
-            ? DateTime.parse(data['createdAt'])
-            : DateTime.now(),
-      );
+  factory Note.fromMap(String id, Map<String, dynamic> data) {
+    // createdAt in Firestore may be a Timestamp
+    DateTime created;
+    final raw = data['createdAt'];
+    try {
+      if (raw == null) {
+        created = DateTime.now();
+      } else if (raw is DateTime) {
+        created = raw;
+      } else if (raw is String) {
+        created = DateTime.parse(raw);
+      } else if (raw is Map && raw.containsKey('_seconds')) {
+        // In some JSON serializations
+        created = DateTime.fromMillisecondsSinceEpoch((raw['_seconds'] ?? 0) * 1000);
+      } else {
+        // Timestamp from cloud_firestore comes as Timestamp type; convert via toDate()
+        try {
+          created = (raw as dynamic).toDate();
+        } catch (_) {
+          created = DateTime.now();
+        }
+      }
+    } catch (_) {
+      created = DateTime.now();
+    }
+
+    return Note(
+      id: id,
+      title: data['title'] ?? '',
+      description: data['description'] ?? '',
+      category: data['category'] ?? 'Geral',
+      createdAt: created,
+    );
+  }
 
   Map<String, dynamic> toMap() => {
         'title': title,

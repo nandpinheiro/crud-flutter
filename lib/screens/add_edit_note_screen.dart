@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import '../models/note.dart';
-import '../services/note_service.dart';
+import '../services/firestore_note_service.dart';
 
 class AddEditNoteScreen extends StatefulWidget {
   final Note? note;
@@ -12,7 +12,7 @@ class AddEditNoteScreen extends StatefulWidget {
 }
 
 class _AddEditNoteScreenState extends State<AddEditNoteScreen> {
-  final _service = NoteService();
+  final _service = FirestoreNoteService();
   final _formKey = GlobalKey<FormState>();
   late TextEditingController _titleController;
   late TextEditingController _descriptionController;

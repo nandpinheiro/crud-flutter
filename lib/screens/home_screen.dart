@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import '../models/note.dart';
-import '../services/note_service.dart';
+import '../services/firestore_note_service.dart';
 import 'add_edit_note_screen.dart';
 
 class HomeScreen extends StatefulWidget {
@@ -11,7 +11,7 @@ class HomeScreen extends StatefulWidget {
 }
 
 class _HomeScreenState extends State<HomeScreen> {
-  final _service = NoteService();
+  final _service = FirestoreNoteService();
   final _searchController = TextEditingController();
   String _selectedCategory = 'Todas';
   List<String> _categories = ['Todas'];
@@ -19,17 +19,18 @@ class _HomeScreenState extends State<HomeScreen> {
   @override
   void initState() {
     super.initState();
-    _service.streamNotes().listen((_) {
+    // populate categories from Firestore once
+    _service.getCategories().then((list) {
       setState(() {
-        _categories = ['Todas'] + _service.getCategories().where((c) => c != 'Geral').toList();
+        _categories = ['Todas'] + list.where((c) => c != 'Geral').toList();
       });
-    });
+    }).catchError((_) {});
   }
 
   @override
   void dispose() {
     _searchController.dispose();
-    _service.dispose();
+    // Firestore service is a singleton, no dispose needed
     super.dispose();
   }
 
@@ -158,7 +159,8 @@ class _HomeScreenState extends State<HomeScreen> {
 
                   var notes = snapshot.data!;
                   if (_searchController.text.isNotEmpty) {
-                    notes = _service.searchNotes(_searchController.text);
+                    final q = _searchController.text.toLowerCase();
+                    notes = notes.where((n) => n.title.toLowerCase().contains(q) || n.description.toLowerCase().contains(q)).toList();
                   }
                   if (_selectedCategory != 'Todas') {
                     notes = notes.where((n) => n.category == _selectedCategory).toList();

@@ -16,7 +16,7 @@ class Note {
   factory Note.fromMap(String id, Map<String, dynamic> data) {
     // createdAt in Firestore may be a Timestamp
     DateTime created;
-    final raw = data['createdAt'];
+    final raw = data['createdAt'] ?? data['createdAt'];
     try {
       if (raw == null) {
         created = DateTime.now();
@@ -39,11 +39,16 @@ class Note {
       created = DateTime.now();
     }
 
+    // Suporta tanto campos em minúsculas quanto maiúsculas
+    final title = data['title'] ?? data['Titulo'] ?? '';
+    final description = data['description'] ?? data['Descricao'] ?? '';
+    final category = data['category'] ?? data['Categoria'] ?? 'Geral';
+
     return Note(
       id: id,
-      title: data['title'] ?? '',
-      description: data['description'] ?? '',
-      category: data['category'] ?? 'Geral',
+      title: title,
+      description: description,
+      category: category,
       createdAt: created,
     );
   }

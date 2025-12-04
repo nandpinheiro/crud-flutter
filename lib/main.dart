@@ -1,19 +1,20 @@
 import 'package:flutter/material.dart';
 import 'package:firebase_core/firebase_core.dart';
+import 'firebase_options.dart';
 import 'screens/home_screen.dart';
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
   try {
-    await Firebase.initializeApp();
-    // If you're targeting web, run `flutterfire configure` to generate
-    // `lib/firebase_options.dart` and then initialize with options:
-    // await Firebase.initializeApp(options: DefaultFirebaseOptions.currentPlatform);
-  } catch (e) {
-    // Initialization may fail on web if options are not provided; continue in-memory.
-    // Print to console for debugging.
+    await Firebase.initializeApp(
+      options: DefaultFirebaseOptions.currentPlatform,
+    );
     // ignore: avoid_print
-    print('Firebase initialization failed or skipped: $e');
+    print('Firebase initialized successfully!');
+  } catch (e) {
+    // Initialization may fail; print error for debugging
+    // ignore: avoid_print
+    print('Firebase initialization failed: $e');
   }
   runApp(const MyApp());
 }
